@@ -2,64 +2,122 @@
 
 ## Project Overview
 
-This project explores credit risk classification using machine learning. The goal is to identify customers with potentially higher credit risk and evaluate how classification thresholds affect model performance and hypothetical business costs.
+This project explores the application of machine learning to credit risk classification, focusing on identifying high-risk applicants while minimizing the hypothetical economic cost of classification errors.
+
+Rather than relying exclusively on traditional classification metrics, the project incorporates cost-sensitive decision-making and classification threshold optimization.
 
 ## Dataset
 
-- **Source:** UCI Machine Learning Repository — Statlog (German Credit Data)
-- **Observations:** 1,000
-- **Predictive features:** 20
-- **Target:** Credit risk class (1 = good risk, 2 = bad risk)
-- **Class distribution:** 70% good risk, 30% bad risk
+- Source: UCI Machine Learning Repository — Statlog (German Credit Data).
+- Observations: 1,000.
+- Original predictive features: 20.
+- Target: Good credit risk (70%) and bad credit risk (30%).
+
+Dataset: https://archive.ics.uci.edu/dataset/144/statlog+german+credit+data
 
 ## Technologies
 
 - Python
-- Pandas and NumPy
-- Matplotlib and Seaborn
+- NumPy
+- Pandas
+- Matplotlib
+- Seaborn
 - Scikit-learn
 - Google Colab
+- GitHub
 
 ## Methodology
 
-1. Data loading and exploratory data analysis.
-2. Descriptive statistics and visualizations.
-3. Stratified train/test split (80/20).
-4. Categorical encoding andnumerical scaling using a preprocessing pipeline.
-5. Logistic Regression classification.
-6. Model evaluation using accuracy, precision, recall, F1-score, and a confusion matrix.
-7. Exploratory comparison of classification thresholds and hypothetical misclassification costs.
+1. Data exploration and descriptive statistics.
+2. Data preprocessing and feature encoding.
+3. Stratified train-test splitting.
+4. Machine learning pipelines.
+5. Logistic Regression and Random Forest.
+6. Class imbalance analysis and class weighting.
+7. Stratified five-fold cross-validation.
+8. Hyperparameter optimization using GridSearchCV.
+9. Cost-sensitive threshold optimization.
+10. Model evaluation and feature importance analysis.
 
-## Results
+## Model Comparison
 
-| Metric | Threshold 0.50 | Threshold 0.30 |
+Four model configurations and 18 classification thresholds per configuration were evaluated using out-of-fold predictions.
+
+| Model | Selected Threshold | Hypothetical CV Cost |
 |---|---:|---:|
-| Accuracy | 78.00% | 75.50% |
-| Precision (bad risk) | 66.67% | 56.32% |
-| Recall (bad risk) | 53.33% | 81.67% |
-| F1-score (bad risk) | 59.26% | 66.67% |
-| Hypothetical misclassification cost | €148,000 | €74,000 |
+| Random Forest | 0.15 | €237,000 |
+| Random Forest Balanced | 0.10 | €243,000 |
+| Logistic Regression Balanced | 0.15 | €248,500 |
+| Logistic Regression | 0.10 | €260,500 |
 
-Reducing the classfication threshold from 0.50 to 0.30 increased the recall for bad-risk customers, although it also increased false positives.
+Random Forest with a threshold of 0.15 was selected based on the lowest estimated economic cost.
 
-Under the illustrative cost assumptions, the estimated misclassification cost decreased by 50%.
+## Final Model Performance
 
-**Important:** The threshold comparison was performed on the test set as an educational experiment. A production-ready workflow would select the threshold using validation data and evaluate the final approach on an untouched test set.
+Results on the previously examined test set:
 
-## Key Learnings
+| Metric | Default Threshold (0.50) | Optimized Threshold (0.15) |
+|---|---:|---:|
+| Accuracy | 76.00% | 49.00% |
+| Precision | 65.00% | 36.36% |
+| Recall | 43.33% | 93.33% |
+| F1-score | 52.00% | 52.34% |
+| False Positives | 14 | 98 |
+| False Negatives | 34 | 4 |
+| Hypothetical Cost | €177,000 | €69,000 |
 
-- Classification accuracy alone may not reflect business objectives.
-- Recall is particularly relevant when missing high-risk customers is costly.
-- Classification thresholds influence the balance between false positives and false negatives.
-- Preprocessing pipelines help prevent data leakage.
+## Business Impact
 
-## Next Steps
+Under the assumed misclassification costs, threshold optimization achieved:
 
-- Implement cross-validation.
-- Select classification thresholds using validation data.
-- Compare Logistic Regression with additional classification algorithms.
-- Explore feature importance and mdel interpretability.
+- **61.02% reduction in hypothetical economic cost.**
+- **88.24% reduction in false negatives.**
+- **50 percentage point increase in recall.**
+
+The cost function assumes a cost of €5,000 per false negative and €500 per false positive.
+
+These improvements involve a trade-off: lower accuracy and a higher number of false positives.
+
+## Model Interpretability
+
+The three most important features according to impurity-based Random Forest feature importance were:
+
+1. Credit amount.
+2. Credit duration.
+3. Applicant age.
+
+Feature importance does not establish causality or indicate the direction of a feature's effect.
+
+## Project Structure
+
+- `notebooks/credit_risk_analysis.ipynb`: Complete data analysis, modelling, evaluation and conclusions.
+- `src/data_check.py`: Initial data validation script.
+- `requirements.txt`: Project dependencies.
+- `README.md`: Project documentation.
+
+## How to Run
+
+1. Clone or download this repository.
+2. Install the required dependencies using `pip install -r requirements.txt`.
+3. Open `notebooks/credit_risk_analysis.ipynb` in Google Colab or Jupyter Notebook.
+4. Execute all cells in order.
+
+## Limitations and Future Work
+
+- Small and historical dataset.
+- Hypothetical misclassification costs.
+- High false positive rate.
+- Previously examined test set, limiting evaluation independence.
+- Limited model configurations and threshold candidates.
+- Further probability calibration and fairness assessments are required.
+- Independent validation using more recent data is necessary.
+
+## Conclusion
+
+This project demonstrates the importance of aligning machine learning evaluation with business objectives.
+
+It provides an educational proof of concept for cost-sensitive credit risk classification rather than a production-ready credit decision system.
 
 ## Project Status
 
-Work in progress — initial exploratory analysis and Logistic Regression baseline completed.
+Completed — Portfolio Project.
